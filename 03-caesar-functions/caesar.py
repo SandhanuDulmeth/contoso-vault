@@ -5,10 +5,8 @@ def shift_char(character: str, key: int) -> str:
     if not character.isalpha():
         return character
 
-    first: str
-
     if character.isupper():
-        first = "A"
+        first: str = "A"
     else:
         first = "a"
 
@@ -21,7 +19,7 @@ def encrypt(message: str, key: int) -> str:
     ciphertext: str = ""
     for character in message:
         ciphertext += shift_char(character, key)
-        
+
     return ciphertext
 
 
