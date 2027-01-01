@@ -1,5 +1,9 @@
 from caesar import decrypt, encrypt
 
+CHECK_VALUE: str = "CONTOSO-VAULT"
+MIN_KEY: int = 1
+MAX_KEY: int = 25
+MAX_TRIES: int = 3
 
 def create_document(
     documents: list[dict],
@@ -11,11 +15,21 @@ def create_document(
         "id": len(documents) + 1,
         "title": title,
         "body": encrypt(body, key),
-        "check": encrypt("CONTOSO-VAULT", key),
+        "check": encrypt(CHECK_VALUE, key),
     }
     documents.append(document)
 
     return document
+
+def check_key(document: dict,key: int)->bool :
+
+    return decrypt(document["check"],key)==CHECK_VALUE
+
+def find_document(documents: list[dict], number: int) -> dict | None:
+    for document in documents:
+        if document["id"] == number:
+            return document
+    return None
 
 
 if __name__ == "__main__":
@@ -43,6 +57,24 @@ if __name__ == "__main__":
                     number = document["id"]
                     title = document["title"]
                     print(f"{number}. {title}")
+        elif choice == "3":
+            number = int(input("ID: "))
+            found: dict | None = find_document(documents, number)
+            if found is None:
+                print("No such document.")
+            else:
+                tries: int = 0
+                while tries < MAX_TRIES or key > MAX_KEY :
+                    key = int(input("Key: "))
+                    if check_key(found, key):
+                        body_text: str = decrypt(found["body"], key)
+                        print(f"Body: {body_text}")
+                        break
+                    else:
+                        print("Wrong key.")
+                        tries += 1
+                if tries == MAX_TRIES:
+                    print("Too many attempts.")
         elif choice == "4":
             print("Goodbye.")
             break
